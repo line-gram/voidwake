@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#04060d">
+  <title>VOIDWAKE — a salvage run through the Kestrel Reach</title>
+  <link rel="stylesheet" href="css/hud.css">
+</head>
+<body>
+  <main id="shell">
+    <canvas id="game" aria-label="VOIDWAKE star field"></canvas>
+
+    <section id="hud" class="hud is-hidden" aria-label="skiff telemetry">
+      <header class="top-deck">
+        <div class="ship-id">
+          <span class="ship-glyph" aria-hidden="true"></span>
+          <div><strong>MARROW</strong><small>SALVAGE SKIFF / KESTREL REACH</small></div>
+        </div>
+        <div class="gauges">
+          <div class="gauge" id="fuelGauge">
+            <div class="gauge-head"><span>FUEL</span><b id="fuelValue">90</b></div>
+            <div class="bar"><i id="fuelBar"></i></div>
+          </div>
+          <div class="gauge" id="airGauge">
+            <div class="gauge-head"><span>AIR</span><b id="airValue">03:10</b></div>
+            <div class="bar"><i id="airBar"></i></div>
+          </div>
+          <div class="gauge" id="hullGauge">
+            <div class="gauge-head"><span>HULL</span><b id="hullValue">100</b></div>
+            <div class="bar"><i id="hullBar"></i></div>
+          </div>
+          <div class="stat card-core"><span>CORES</span><b id="coresValue">0/3</b><i></i></div>
+          <div class="stat"><span>BANKED</span><b id="bankValue">0 cr</b></div>
+          <div class="stat"><span>CARGO</span><b id="cargoValue">0/6</b></div>
+          <div class="stat"><span>FOUND</span><b id="foundValue">0/7</b></div>
+        </div>
+      </header>
+
+      <div class="mission-strip"><span>CONTRACT</span><b id="missionState">RECOVER 3 BEACON CORES</b><em id="missionClock">00:00</em></div>
+
+      <aside id="targetCard" class="target-card">
+        <div class="target-head"><span>TARGET <b id="targetIndex">01</b></span><em>TAB CYCLE</em></div>
+        <h2 id="targetName">ISV HALCYON</h2>
+        <div id="targetMeta" class="target-meta">1.3 km · 142°</div>
+        <div id="targetLoot" class="target-loot">UNRESOLVED SIGNAL · SCAN</div>
+        <div id="targetHint" class="target-hint">HOLD E WITHIN 150</div>
+      </aside>
+
+      <aside class="survey-panel">
+        <div class="panel-label"><span>SURVEY LOG</span><b id="logCount">03</b></div>
+        <div id="logRows" class="log-rows"></div>
+        <div class="survey-foot"><span id="scanState">SCAN READY</span><em>SPACE / 2 FUEL</em></div>
+      </aside>
+
+      <aside class="map-panel">
+        <div class="panel-label"><span>SYSTEM MAP</span><b>KESTREL REACH</b></div>
+        <canvas id="mapCanvas" width="236" height="236" aria-label="system map"></canvas>
+        <div class="map-foot"><span><i class="legend discovered"></i>FOUND</span><span><i class="legend unknown"></i>UNKNOWN</span><span><i class="legend target"></i>TARGET</span></div>
+      </aside>
+
+      <div id="actionWrap" class="action-wrap is-hidden">
+        <div class="action-label"><span id="actionLabel">E CUTTING IN · ISV HALCYON</span><b id="actionPct">0%</b></div>
+        <div class="action-track"><i id="actionFill"></i></div>
+      </div>
+
+      <div id="prompt" class="prompt"><span id="promptKey">SPACE</span><div><b id="promptText">SWEEP FOR SIGNALS</b><small id="promptSub">TAB cycles navigation targets</small></div></div>
+
+      <div id="distress" class="distress is-hidden">
+        <span>DISTRESS BEACON</span>
+        <b id="distressTime">7.0</b>
+        <small>TOW TO RELAY NINE · 200 CR</small>
+      </div>
+    </section>
+
+    <section id="titleScreen" class="title-screen">
+      <div class="title-wash"></div>
+      <div class="title-main">
+        <div class="title-eyebrow"><span>RELAY NINE REGISTRY</span><em>CONTRACT 4D / 3C</em></div>
+        <h1>VOID<span>WAKE</span></h1>
+        <p class="title-premise">Kestrel died four hundred years ago. Its three beacon cores are still pinging.<br>Bring them home before the air runs out.</p>
+        <div class="title-columns">
+          <div><span>01 / OBJECTIVE</span><strong>3 BEACON CORES</strong><small>Dock at Relay Nine, then close the contract.</small></div>
+          <div><span>02 / FUEL</span><strong>90 UNITS</strong><small>Only Relay Nine sells fuel. Every detour costs.</small></div>
+          <div><span>03 / CARGO</span><strong>6 CRATES</strong><small>Cut wrecks. Sell salvage. Patch the hull.</small></div>
+          <div><span>04 / RETURN</span><strong>03:10 OF AIR</strong><small>Docking buys twenty more seconds.</small></div>
+        </div>
+        <div class="title-launch-row">
+          <button id="launchBtn" class="launch-btn"><span>LAUNCH SKIFF</span><kbd>ENTER</kbd></button>
+          <div class="title-signal"><i></i><span>3 CORES DETECTED<br><small>ACROSS 4,500 KM</small></span></div>
+        </div>
+        <div class="title-keys">
+          <div><kbd>W</kbd><span>THRUST</span><kbd>A</kbd><kbd>D</kbd><span>TURN</span><kbd>S</kbd><span>BRAKE</span></div>
+          <div><kbd>SPACE</kbd><span>SCAN</span><kbd>E</kbd><span>HOLD TO CUT / DOCK</span><kbd>TAB</kbd><span>TARGET</span></div>
+          <div><kbd>F</kbd><span>FUEL</span><kbd>G</kbd><span>PATCH</span><kbd>P</kbd><span>PAUSE</span><kbd>M</kbd><span>SOUND</span></div>
+        </div>
+      </div>
+      <div class="title-side">
+        <span>KESTREL REACH</span><span>40° 17′ 09″</span><span>ISV HALCYON / LOST</span>
+      </div>
+      <div class="title-footer"><span>NO INSTALL · NO NETWORK</span><span>A 3–5 MINUTE SALVAGE RUN</span><span>MAKE.FUN / 2026</span></div>
+    </section>
+
+    <section id="dockScreen" class="dock-screen is-hidden" aria-label="Relay Nine dock panel">
+      <div class="dock-shade"></div>
+      <div class="dock-card">
+        <header class="dock-head"><div><span>RELAY NINE</span><em>ORBITAL SALVAGE EXCHANGE</em></div><b>BERTH 09</b></header>
+        <div class="dock-body">
+          <div class="dock-lead">
+            <div class="dock-stamp">DOCKED</div>
+            <h2>SAFE<br><span>HARBOR</span></h2>
+            <p>The exchange takes your crates, tops the reserve, and pretends not to notice the scorch marks.</p>
+            <div class="dock-contract" id="contractStatus">BEACON CORES 0 / 3</div>
+            <div class="dock-tip" id="dockTip">THE CONTRACT CLOSES HERE.</div>
+          </div>
+          <div class="dock-ledger">
+            <div class="panel-label"><span>SETTLEMENT</span><b>LIVE</b></div>
+            <div class="dock-row"><span>CARGO SOLD</span><strong id="dockSold">+0 cr</strong></div>
+            <div class="dock-row"><span>AIR RESERVE</span><strong id="dockAir">+0 s</strong></div>
+            <div class="dock-row"><span>FUEL TANK</span><strong id="dockFuel">90 / 90</strong></div>
+            <div class="dock-row"><span>HULL INTEGRITY</span><strong id="dockHull">100 / 100</strong></div>
+            <div class="dock-actions">
+              <button id="buyFuelBtn" class="dock-buy"><span><kbd>F</kbd> REFUEL</span><small>300 cr / +48 fuel</small><em id="buyFuelState">READY</em></button>
+              <button id="repairBtn" class="dock-buy"><span><kbd>G</kbd> PATCH HULL</span><small>260 cr / +45 hull</small><em id="repairState">READY</em></button>
+            </div>
+            <button id="undockBtn" class="undock-btn"><kbd>E</kbd> UNDOCK FROM RELAY NINE</button>
+            <div class="dock-foot"><span id="dockBank">BANK 0 CR</span><span>F/G PURCHASE · E DEPART</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pauseScreen" class="pause-screen is-hidden">
+      <div class="pause-card">
+        <span>DRIVE HOLD</span>
+        <h2>PAUSED</h2>
+        <p>The star will wait. The air will not.</p>
+        <button id="resumeBtn">RESUME <kbd>P</kbd></button>
+      </div>
+    </section>
+
+    <section id="endScreen" class="end-screen is-hidden">
+      <div class="end-card">
+        <div class="end-top"><span id="endKicker">CONTRACT CLOSED</span><em>RELAY NINE / FINAL LEDGER</em></div>
+        <h2 id="endTitle">SIGNAL<br>RECOVERED</h2>
+        <p id="endReason">All three beacon cores delivered. The Kestrel Reach is awake again.</p>
+        <div class="score-list">
+          <div><span>BEACON CORES</span><b id="endCores">3 × 800</b><strong id="endCoresScore">+2400</strong></div>
+          <div><span>FIRST DISCOVERIES</span><b id="endFound">0 × 40</b><strong id="endFoundScore">+0</strong></div>
+          <div><span>AIR REMAINING</span><b id="endAir">0 s × 4</b><strong id="endAirScore">+0</strong></div>
+          <div><span>CONTRACT COMPLETION</span><b id="endContract">—</b><strong id="endContractScore">+0</strong></div>
+          <div class="score-total"><span>TOTAL</span><b id="endTotal">0</b><strong>CR SCORE</strong></div>
+        </div>
+        <div class="end-stats"><span id="endStatFuel">FUEL 0</span><span id="endStatHull">HULL 0</span><span id="endStatBank">BANK 0 CR</span><span id="endStatTime">RUN 00:00</span></div>
+        <button id="restartBtn" class="launch-btn"><span>RUN AGAIN</span><kbd>ENTER</kbd></button>
+      </div>
+    </section>
+  </main>
+
+  <script defer src="js/config.js"></script>
+  <script defer src="js/random.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/world.js"></script>
+  <script defer src="js/ship.js"></script>
+  <script defer src="js/render.js"></script>
+  <script defer src="js/hud.js"></script>
+  <script defer src="js/scan.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
