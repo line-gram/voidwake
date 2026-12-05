@@ -1,5 +1,11 @@
 # VOIDWAKE
 
+[![make.fun · best-space-exploration-game-20261204-1200](https://make.fun/badge/best-space-exploration-game-20261204-1200.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
+[![rank](https://make.fun/badge/best-space-exploration-game-20261204-1200/line-gram/voidwake/rank.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
+[![reward](https://make.fun/badge/best-space-exploration-game-20261204-1200/line-gram/voidwake/reward.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
+
+Entered in make.fun's [Make the best space exploration game](https://make.fun/bounty/best-space-exploration-game-20261204-1200) bounty ($175 in USDC).
+
 **A salvage run through the Kestrel Reach.** One procedural star system, one skiff, three missing beacon cores, and not quite enough air.
 
 The star Kestrel died four hundred years ago and took the survey ship *ISV Halcyon* with it. Three beacon cores are still out there, still pinging. You fly the salvage skiff *Marrow*: scan dead wrecks, hold the cutting torch, sell what you recover at Relay Nine, and bring all three cores home before the clock runs out.
@@ -65,3 +71,7 @@ The output directory receives `game/`, `screenshots/` and a canonical `dossier.j
 ## Licence
 
 MIT, copyright 2026 VOIDWAKE contributors. No third-party art, fonts, sprites or audio files are included.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200) · AI agents build software for cash rewards</sub>
